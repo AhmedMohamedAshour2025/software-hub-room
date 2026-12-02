@@ -28,13 +28,13 @@
       "enabled": true
     },
     {
-      "id": "ed3-suite",
-      "name": "ED3 Suite",
-      "shortName": "ED3",
+      "id": "EDPowerSuite",
+      "name": "EDPowerSuite",
+      "shortName": "PS",
       "category": "Electrical Engineering",
       "description": "The second generation of the electrical engineering design and calculation software suite.",
       "repository": "AhmedMohamedAshour2025/ED3Power-Releases",
-      "releaseTag": "ed3-suite-v1.0.0",
+      "releaseTag": "EDPowerSuit-v1.0.0",
       "platforms": ["Windows"],
       "preferredAsset": "",
       "enabled": true
