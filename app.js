@@ -16,22 +16,22 @@ async function getRelease(item) {
   const response = await fetch(endpoint, {
     headers: { Accept: "application/vnd.github+json" }
   });
-
   if (!response.ok) return null;
   return response.json();
 }
 
-function chooseAsset(release, item) {
+function getPlatformAssets(release, item) {
   const assets = release?.assets || [];
-  if (!assets.length) return null;
+  if (!assets.length) return [];
 
   if (item.preferredAsset) {
     const preferred = assets.find(asset =>
       asset.name.toLowerCase().includes(item.preferredAsset.toLowerCase())
     );
-    if (preferred) return preferred;
+    if (preferred) return [{ platform: item.platforms?.[0] || "Download", asset: preferred }];
   }
 
+  const matches = [];
   for (const platform of item.platforms || []) {
     const match = assets.find(asset => {
       const name = asset.name.toLowerCase();
@@ -39,17 +39,18 @@ function chooseAsset(release, item) {
       if (platform.toLowerCase() === "windows") return name.endsWith(".zip") || name.endsWith(".exe");
       return false;
     });
-    if (match) return match;
+    if (match) matches.push({ platform, asset: match });
   }
 
-  return assets[0];
+  if (!matches.length && assets.length) matches.push({ platform: "Download", asset: assets[0] });
+  return matches;
 }
 
 function makeCard(item) {
   const card = document.createElement("article");
   card.className = "software-card";
   const release = item.release;
-  const asset = chooseAsset(release, item);
+  const platformAssets = getPlatformAssets(release, item);
   const platforms = (item.platforms || []).join(" · ") || "Platform details soon";
 
   const cardTop = document.createElement("div");
@@ -79,25 +80,36 @@ function makeCard(item) {
     ? `${platforms} · ${release.name || release.tag_name}`
     : `${platforms} · Release coming soon`;
 
-  const action = document.createElement(release && asset ? "a" : "span");
-  action.className = `download-link${release && asset ? "" : " disabled"}`;
+  const actions = document.createElement("div");
+  actions.className = "download-actions";
 
-  if (release && asset) {
-    action.href = asset.browser_download_url;
-    action.target = "_blank";
-    action.rel = "noopener";
-    action.textContent = "Download ↗";
+  if (platformAssets.length) {
+    platformAssets.forEach(({ platform, asset }) => {
+      const link = document.createElement("a");
+      link.className = "download-link";
+      link.href = asset.browser_download_url;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.textContent = item.platforms?.length > 1 ? `${platform} ↗` : "Download ↗";
+      link.setAttribute("aria-label", `Download ${item.name} for ${platform}`);
+      actions.append(link);
+    });
   } else if (release?.html_url) {
-    action.textContent = "View release ↗";
-    action.classList.remove("disabled");
-    action.addEventListener("click", () => window.open(release.html_url, "_blank", "noopener"));
-    action.style.cursor = "pointer";
+    const link = document.createElement("a");
+    link.className = "download-link";
+    link.href = release.html_url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = "View release ↗";
+    actions.append(link);
   } else {
-    action.textContent = "Coming soon";
-    action.setAttribute("aria-label", "Download will be available when the release is published");
+    const pending = document.createElement("span");
+    pending.className = "download-link disabled";
+    pending.textContent = "Coming soon";
+    actions.append(pending);
   }
 
-  bottom.append(platformInfo, action);
+  bottom.append(platformInfo, actions);
   card.append(cardTop, title, description, bottom);
   return card;
 }
@@ -111,7 +123,6 @@ function render() {
   });
 
   grid.replaceChildren();
-
   if (!visible.length) {
     const empty = document.createElement("div");
     empty.className = "empty-card";
@@ -119,7 +130,6 @@ function render() {
     grid.append(empty);
     return;
   }
-
   visible.forEach(item => grid.append(makeCard(item)));
 }
 
@@ -145,7 +155,6 @@ async function init() {
   try {
     const response = await fetch(DATA_URL);
     if (!response.ok) throw new Error("Could not load the software directory.");
-
     const data = await response.json();
     softwareItems = (data.software || []).filter(item => item.enabled !== false);
     document.getElementById("software-count").textContent = String(softwareItems.length).padStart(2, "0");
