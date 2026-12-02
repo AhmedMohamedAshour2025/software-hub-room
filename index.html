@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="Software Hub Room — a home for practical engineering and productivity software.">
+  <title>Software Hub Room | Software built to get work done</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="Software Hub Room home">
+      <span class="brand-mark"><span></span><span></span><span></span></span>
+      <span>SOFTWARE <b>HUB ROOM</b></span>
+    </a>
+    <nav><a href="#software">Software</a><a href="#about">About</a><a class="nav-cta" href="#software">Explore hub <span>↗</span></a></nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><i></i> INDEPENDENT SOFTWARE COLLECTION</div>
+        <h1>Good tools.<br><span>Better work.</span></h1>
+        <p class="hero-text">A growing collection of practical software designed to solve real-world problems — with a focus on engineering, productivity, and precision.</p>
+        <div class="hero-actions"><a class="button button-primary" href="#software">Explore software <span>→</span></a><a class="text-link" href="#about">Discover the hub <span>↘</span></a></div>
+        <div class="hero-note"><span class="pulse"></span> Built with purpose. Updated over time.</div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+        <div class="core-card"><div class="core-top"><span>SHR / COLLECTION</span><span class="live-dot"></span></div><div class="core-symbol"><span></span><span></span><span></span><span></span></div><div class="core-title">TOOLS THAT<br><b>MOVE WORK FORWARD.</b></div><div class="core-bottom"><span>ENGINEERED FOR EVERYDAY WORK</span><span>01 — ∞</span></div></div>
+        <div class="float-tag tag-top">01 <span>ENGINEERING</span></div><div class="float-tag tag-bottom">02 <span>PRODUCTIVITY</span></div>
+      </div>
+    </section>
+
+    <section class="stats-strip"><div><strong id="software-count">—</strong><span>SOFTWARE TOOLS</span></div><div><strong>Windows + Android</strong><span>SUPPORTED PLATFORMS</span></div><div><strong>Growing</strong><span>MORE TO COME</span></div></section>
+
+    <section class="software-section" id="software">
+      <div class="section-heading"><div><div class="eyebrow">THE COLLECTION</div><h2>Explore the <span>software.</span></h2><p>Find the right tool for the work you need to get done.</p></div><div class="collection-label">SOFTWARE DIRECTORY <span>↘</span></div></div>
+      <div class="toolbar"><label class="search-box"><span>⌕</span><input id="search-input" type="search" placeholder="Search software..." aria-label="Search software"></label><div class="filters" id="category-filters"><button class="filter active" data-category="all">All tools</button></div></div>
+      <div class="software-grid" id="software-grid"><div class="loading-card"><span class="loader"></span>Loading the collection...</div></div>
+      <p class="status-message" id="status-message" role="status"></p>
+    </section>
+
+    <section class="about-section" id="about"><div class="about-index">WHY SOFTWARE HUB ROOM <span>— 001</span></div><div class="about-content"><h2>Made for the<br><span>work behind the work.</span></h2><p>Software Hub Room brings independent tools together in one clear place. Each product has its own purpose, platform details, and release downloads — so you can find what you need without the noise.</p><a class="text-link" href="#software">Browse the collection <span>→</span></a></div><div class="about-decoration">SHR<span>.</span></div></section>
+  </main>
+  <footer><a class="brand footer-brand" href="#"><span class="brand-mark"><span></span><span></span><span></span></span><span>SOFTWARE <b>HUB ROOM</b></span></a><span>Independent tools. One destination.</span><span>© <span id="year"></span> Software Hub Room</span></footer>
+</body>
+</html>
