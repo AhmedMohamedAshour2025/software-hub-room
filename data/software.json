@@ -21,8 +21,33 @@
       "shortName": "eD",
       "category": "Electrical Engineering",
       "description": "The first Windows release of the electrical engineering design and calculation software.",
-      "repository": "AhmedMohamedAshour2025/ECALC_1.0",
+      "repository": "AhmedMohamedAshour2025/ED3Power-Releases",
+      "releaseTag": "v1.0.0",
       "platforms": ["Windows"],
+      "preferredAsset": "EDesign.v1.0.0.zip",
+      "enabled": true
+    },
+    {
+      "id": "ed3-suite",
+      "name": "ED3 Suite",
+      "shortName": "ED3",
+      "category": "Electrical Engineering",
+      "description": "The second generation of the electrical engineering design and calculation software suite.",
+      "repository": "AhmedMohamedAshour2025/ED3Power-Releases",
+      "releaseTag": "ed3-suite-v1.0.0",
+      "platforms": ["Windows"],
+      "preferredAsset": "",
+      "enabled": true
+    },
+    {
+      "id": "ed3-power",
+      "name": "ED³ POWER",
+      "shortName": "ED³",
+      "category": "Electrical Engineering",
+      "description": "The latest generation of the electrical engineering suite, available for Windows and Android.",
+      "repository": "AhmedMohamedAshour2025/ED3Power-Releases",
+      "releaseTag": "ed3-power-v1.0.0",
+      "platforms": ["Windows", "Android"],
       "preferredAsset": "",
       "enabled": true
     }
