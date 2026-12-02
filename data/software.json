@@ -14,6 +14,17 @@
       "platforms": ["Android"],
       "preferredAsset": "",
       "enabled": true
+    },
+    {
+      "id": "edesign",
+      "name": "eDesign",
+      "shortName": "eD",
+      "category": "Electrical Engineering",
+      "description": "The first Windows release of the electrical engineering design and calculation software.",
+      "repository": "AhmedMohamedAshour2025/ECALC_1.0",
+      "platforms": ["Windows"],
+      "preferredAsset": "",
+      "enabled": true
     }
   ]
 }
