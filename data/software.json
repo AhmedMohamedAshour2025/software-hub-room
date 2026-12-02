@@ -1,0 +1,19 @@
+{
+  "site": {
+    "name": "Software Hub Room",
+    "tagline": "Good tools. Better work."
+  },
+  "software": [
+    {
+      "id": "control-system",
+      "name": "Control System",
+      "shortName": "CS",
+      "category": "Engineering",
+      "description": "A practical engineering software project. Product details and downloadable releases will appear here as soon as a public release is published.",
+      "repository": "AhmedMohamedAshour2025/control_system",
+      "platforms": ["Windows", "Android"],
+      "preferredAsset": "",
+      "enabled": true
+    }
+  ]
+}
