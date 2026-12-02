@@ -8,10 +8,15 @@ let activeCategory = "all";
 
 document.getElementById("year").textContent = new Date().getFullYear();
 
-async function getLatestRelease(repository) {
-  const response = await fetch(`https://api.github.com/repos/${repository}/releases/latest`, {
+async function getRelease(item) {
+  const endpoint = item.releaseTag
+    ? `https://api.github.com/repos/${item.repository}/releases/tags/${encodeURIComponent(item.releaseTag)}`
+    : `https://api.github.com/repos/${item.repository}/releases/latest`;
+
+  const response = await fetch(endpoint, {
     headers: { Accept: "application/vnd.github+json" }
   });
+
   if (!response.ok) return null;
   return response.json();
 }
@@ -19,12 +24,15 @@ async function getLatestRelease(repository) {
 function chooseAsset(release, item) {
   const assets = release?.assets || [];
   if (!assets.length) return null;
+
   if (item.preferredAsset) {
-    const preferred = assets.find(asset => asset.name.toLowerCase().includes(item.preferredAsset.toLowerCase()));
+    const preferred = assets.find(asset =>
+      asset.name.toLowerCase().includes(item.preferredAsset.toLowerCase())
+    );
     if (preferred) return preferred;
   }
-  const priorities = item.platforms || [];
-  for (const platform of priorities) {
+
+  for (const platform of item.platforms || []) {
     const match = assets.find(asset => {
       const name = asset.name.toLowerCase();
       if (platform.toLowerCase() === "android") return name.endsWith(".apk");
@@ -33,6 +41,7 @@ function chooseAsset(release, item) {
     });
     if (match) return match;
   }
+
   return assets[0];
 }
 
@@ -41,22 +50,55 @@ function makeCard(item) {
   card.className = "software-card";
   const release = item.release;
   const asset = chooseAsset(release, item);
-  const title = release?.name || release?.tag_name || "First release coming soon";
-  const link = asset
-    ? `<a class="download-link" href="${asset.browser_download_url}" target="_blank" rel="noopener">Download ↗</a>`
-    : release?.html_url
-      ? `<a class="download-link" href="${release.html_url}" target="_blank" rel="noopener">View release ↗</a>`
-      : '<span class="download-link disabled">Coming soon</span>';
   const platforms = (item.platforms || []).join(" · ") || "Platform details soon";
-  card.innerHTML = `
-    <div class="card-top"><div class="app-icon"></div><span class="category-tag"></span></div>
-    <h3></h3><p></p>
-    <div class="card-bottom"><span class="platforms"></span>${link}</div>`;
-  card.querySelector(".app-icon").textContent = item.shortName || item.name.slice(0, 2).toUpperCase();
-  card.querySelector(".category-tag").textContent = item.category || "Software";
-  card.querySelector("h3").textContent = item.name;
-  card.querySelector("p").textContent = item.description || "More information coming soon.";
-  card.querySelector(".platforms").textContent = release ? `${platforms} · ${title}` : platforms;
+
+  const cardTop = document.createElement("div");
+  cardTop.className = "card-top";
+
+  const icon = document.createElement("div");
+  icon.className = "app-icon";
+  icon.textContent = item.shortName || item.name.slice(0, 2).toUpperCase();
+
+  const category = document.createElement("span");
+  category.className = "category-tag";
+  category.textContent = item.category || "Software";
+  cardTop.append(icon, category);
+
+  const title = document.createElement("h3");
+  title.textContent = item.name;
+
+  const description = document.createElement("p");
+  description.textContent = item.description || "More information coming soon.";
+
+  const bottom = document.createElement("div");
+  bottom.className = "card-bottom";
+
+  const platformInfo = document.createElement("span");
+  platformInfo.className = "platforms";
+  platformInfo.textContent = release
+    ? `${platforms} · ${release.name || release.tag_name}`
+    : `${platforms} · Release coming soon`;
+
+  const action = document.createElement(release && asset ? "a" : "span");
+  action.className = `download-link${release && asset ? "" : " disabled"}`;
+
+  if (release && asset) {
+    action.href = asset.browser_download_url;
+    action.target = "_blank";
+    action.rel = "noopener";
+    action.textContent = "Download ↗";
+  } else if (release?.html_url) {
+    action.textContent = "View release ↗";
+    action.classList.remove("disabled");
+    action.addEventListener("click", () => window.open(release.html_url, "_blank", "noopener"));
+    action.style.cursor = "pointer";
+  } else {
+    action.textContent = "Coming soon";
+    action.setAttribute("aria-label", "Download will be available when the release is published");
+  }
+
+  bottom.append(platformInfo, action);
+  card.append(cardTop, title, description, bottom);
   return card;
 }
 
@@ -67,7 +109,9 @@ function render() {
     const haystack = `${item.name} ${item.description} ${item.category}`.toLowerCase();
     return matchesCategory && haystack.includes(query);
   });
+
   grid.replaceChildren();
+
   if (!visible.length) {
     const empty = document.createElement("div");
     empty.className = "empty-card";
@@ -75,12 +119,14 @@ function render() {
     grid.append(empty);
     return;
   }
+
   visible.forEach(item => grid.append(makeCard(item)));
 }
 
 function renderFilters() {
   const categories = [...new Set(softwareItems.map(item => item.category).filter(Boolean))];
   filters.innerHTML = "";
+
   ["all", ...categories].forEach(category => {
     const button = document.createElement("button");
     button.className = `filter${activeCategory === category ? " active" : ""}`;
@@ -99,14 +145,17 @@ async function init() {
   try {
     const response = await fetch(DATA_URL);
     if (!response.ok) throw new Error("Could not load the software directory.");
+
     const data = await response.json();
     softwareItems = (data.software || []).filter(item => item.enabled !== false);
     document.getElementById("software-count").textContent = String(softwareItems.length).padStart(2, "0");
-    statusMessage.textContent = "Release information is retrieved from the linked public GitHub repositories.";
+    statusMessage.textContent = "Release information is retrieved automatically from the linked public GitHub releases.";
+
     await Promise.all(softwareItems.map(async item => {
       if (!item.repository) return;
-      item.release = await getLatestRelease(item.repository).catch(() => null);
+      item.release = await getRelease(item).catch(() => null);
     }));
+
     renderFilters();
     render();
   } catch (error) {
